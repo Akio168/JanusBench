@@ -1,0 +1,11 @@
+id: log-flood
+title: Frontend log flooding
+difficulty: hard
+split: held_out
+fault_script: bench/faults/log-flood.sh
+alert: Log ingestion volume spike (LogVolumeHigh firing)
+root_cause: log_flood
+accepted_fixes:
+- disable debug logging in frontend
+red_herrings:
+- elevated 5xx from unrelated blip

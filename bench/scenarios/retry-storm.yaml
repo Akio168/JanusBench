@@ -1,0 +1,12 @@
+id: retry-storm
+title: Retry storm amplifies DB pool exhaustion
+difficulty: hard
+split: held_out
+fault_script: bench/faults/retry-storm.sh
+alert: Orders saturated and request volume 6x normal (HighErrorRate firing)
+root_cause: retry_storm_amplification
+accepted_fixes:
+- add backoff and retry budget to frontend
+- increase orders db pool size
+red_herrings:
+- inventory is healthy

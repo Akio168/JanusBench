@@ -1,0 +1,12 @@
+id: cache-down
+title: Redis cache unavailable
+difficulty: medium
+split: dev
+fault_script: bench/faults/cache-down.sh
+alert: Orders latency elevated (HighLatency firing)
+root_cause: cache_unavailable
+accepted_fixes:
+- restore redis
+- restart redis
+red_herrings:
+- inventory slow query log from last week

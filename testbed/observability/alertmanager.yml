@@ -1,0 +1,8 @@
+route:
+  receiver: agent-webhook
+  group_wait: 5s
+receivers:
+  - name: agent-webhook
+    webhook_configs:
+      - url: http://host.docker.internal:9000/alert  # JanusBench alert receiver (Phase 2)
+        send_resolved: false

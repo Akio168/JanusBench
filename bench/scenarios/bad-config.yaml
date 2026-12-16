@@ -1,0 +1,12 @@
+id: bad-config
+title: Bad payment timeout config
+difficulty: hard
+split: held_out
+fault_script: bench/faults/bad-config.sh
+alert: Orders returning 500s after config change (HighErrorRate firing)
+root_cause: bad_config
+accepted_fixes:
+- revert PAYMENT_TIMEOUT config
+red_herrings:
+- recent frontend deploy
+- slow queries in inventory

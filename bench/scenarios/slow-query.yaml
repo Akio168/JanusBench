@@ -1,0 +1,12 @@
+id: slow-query
+title: Unindexed query slows inventory
+difficulty: medium
+split: dev
+fault_script: bench/faults/slow-query.sh
+alert: Frontend p99 latency above 250ms (HighLatency firing)
+root_cause: slow_db_query
+accepted_fixes:
+- add index on stock.sku
+- rollback query change
+red_herrings:
+- orders cache warnings in logs

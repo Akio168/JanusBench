@@ -1,0 +1,12 @@
+id: upstream-latency
+title: Inventory upstream latency
+difficulty: medium
+split: dev
+fault_script: bench/faults/upstream-latency.sh
+alert: Frontend p99 latency above 250ms (HighLatency firing)
+root_cause: upstream_latency
+accepted_fixes:
+- investigate inventory host
+- scale inventory
+red_herrings:
+- orders DB pool usage near limit

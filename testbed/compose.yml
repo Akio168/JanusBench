@@ -1,0 +1,62 @@
+name: janusbench-testbed
+
+x-app: &app
+  build:
+    context: ..
+    dockerfile: testbed/Dockerfile
+  networks: [world]
+  logging:
+    driver: json-file
+
+services:
+  frontend:
+    <<: *app
+    environment: {SERVICE: frontend}
+    ports: ["8001:8000"]
+  orders:
+    <<: *app
+    environment: {SERVICE: orders}
+    ports: ["8002:8000"]
+  inventory:
+    <<: *app
+    environment: {SERVICE: inventory}
+    ports: ["8003:8000"]
+
+  loadgen:
+    image: locustio/locust:2.32.4
+    command: -f /mnt/locustfile.py --headless -u 20 -r 5 --host http://frontend:8000
+    volumes: ["./locustfile.py:/mnt/locustfile.py:ro"]
+    networks: [world]
+    depends_on: [frontend]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["9090:9090"]
+    networks: [world]
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes: ["./observability/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro"]
+    ports: ["9093:9093"]
+    networks: [world]
+  loki:
+    image: grafana/loki:3.3.0
+    ports: ["3100:3100"]
+    networks: [world]
+  alloy:
+    image: grafana/alloy:v1.5.0
+    command: run /etc/alloy/config.alloy
+    volumes:
+      - ./observability/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [world]
+    depends_on: [loki]
+  grafana:
+    image: grafana/grafana:11.4.0
+    ports: ["3000:3000"]
+    networks: [world]
+
+networks:
+  world: {}

@@ -38,5 +38,5 @@ Branch from `main`, small commits. Commit messages end with the attribution line
 Ask before pushing, force-pushing, or changing CI/repo settings.
 
 ## Phase status
-Phase 0 done. Phase 1 (testbed + faults) in progress. Docker is not installed on the dev
+Phase 0 done. Phase 1 built (testbed app, 10 scenarios, CLI); needs Docker verification. Docker is not installed on the dev
 machine yet, so testbed configs are written but not yet run: say so when reporting.

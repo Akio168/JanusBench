@@ -1,0 +1,12 @@
+id: db-pool
+title: DB connection pool exhausted
+difficulty: easy
+split: dev
+fault_script: bench/faults/db-pool.sh
+alert: High 5xx rate on frontend /work (HighErrorRate firing)
+root_cause: db_pool_exhausted
+accepted_fixes:
+- increase orders db pool size
+- restart orders
+red_herrings:
+- inventory p99 latency slightly elevated

@@ -4,10 +4,25 @@ version = "0.0.1"
 description = "A control plane and benchmark for safe, measurable production AI agents."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2.7"]
+dependencies = [
+    "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "prometheus-client>=0.27.0",
+    "pydantic>=2.7",
+    "pyyaml>=6.0.5",
+    "typer>=0.29.3",
+    "uvicorn>=0.58.0",
+]
 
 [dependency-groups]
-dev = ["pytest>=8", "hypothesis>=6", "ruff>=0.6", "pyright>=1.1.380", "pre-commit>=3.8"]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6",
+    "ruff>=0.6",
+    "pyright>=1.1.380",
+    "pre-commit>=3.8",
+    "types-pyyaml>=6.0.12.20261216",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -30,3 +45,6 @@ pythonVersion = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.scripts]
+janusbench = "janusbench.cli.main:app"

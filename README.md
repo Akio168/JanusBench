@@ -120,7 +120,7 @@ janusbench fault reset             # restore a healthy system
 ## Roadmap
 
 - [x] **Phase 0:** foundations, contracts, design doc, threat model, CI
-- [ ] **Phase 1:** test world with 10 reproducible faults
+- [ ] **Phase 1:** test world with 10 reproducible faults *(built; Docker verification pending)*
 - [ ] **Phase 2:** MCP servers and the first agent adapter
 - [ ] **Phase 3:** gateway: policy, audit, network isolation
 - [ ] **Phase 4:** JanusBench v1: 40-60 scenarios, runner, CI regression gating
