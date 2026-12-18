@@ -114,14 +114,28 @@ janusbench testbed up              # start services + observability stack
 janusbench fault list              # list scenarios
 janusbench fault inject db-pool    # break something, with ground truth
 janusbench fault reset             # restore a healthy system
+janusbench fault verify            # Docker-free check that every fault fires and recovers
 ```
+</details>
+
+<details>
+<summary><b>Run an agent on a scenario (Phase 2)</b></summary>
+
+```bash
+janusbench mcp-serve                      # read-only Prometheus/Loki/deploys/postmortems tools
+janusbench fault inject db-pool
+janusbench run --scenario db-pool         # Claude Agent SDK harness -> RunResult JSON
+janusbench alert-serve                    # Alertmanager webhook -> headless agent run
+```
+
+Needs Claude Code authentication and a Prometheus/Loki to query (the Docker testbed).
 </details>
 
 ## Roadmap
 
 - [x] **Phase 0:** foundations, contracts, design doc, threat model, CI
-- [ ] **Phase 1:** test world with 10 reproducible faults *(built; Docker verification pending)*
-- [ ] **Phase 2:** MCP servers and the first agent adapter
+- [x] **Phase 1:** test world with 10 reproducible faults *(verified locally 10/10; Docker stack not yet run)*
+- [ ] **Phase 2:** MCP servers and the first agent adapter *(built; live agent run pending)*
 - [ ] **Phase 3:** gateway: policy, audit, network isolation
 - [ ] **Phase 4:** JanusBench v1: 40-60 scenarios, runner, CI regression gating
 - [ ] **Phase 5:** Exp A and Exp B

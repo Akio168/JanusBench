@@ -42,3 +42,5 @@ Ask before pushing, force-pushing, or changing CI/repo settings.
 Phase 0 done. Phase 1 done locally: `janusbench fault verify` passes 10/10 scenarios x 3 rounds
 against real local processes. The Docker stack (Prometheus/Alertmanager/Loki/Grafana) is written
 but has not run, because Docker is not installed on the dev machine: say so when reporting.
+Phase 2 built and unit-tested (MCP tools over real HTTP, ClaudeSDKAdapter with a fake query,
+alert receiver). No live agent run yet: it needs Claude auth, API spend and the Docker stack.

@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import time
+from pathlib import Path
+
 import httpx
 
 from janusbench.contracts import Scenario
@@ -9,12 +13,27 @@ from janusbench.contracts import Scenario
 PORTS = {"frontend": 8001, "orders": 8002, "inventory": 8003}
 
 
-def inject(scenario: Scenario, host: str = "127.0.0.1") -> None:
+DEPLOYS_PATH = Path(__file__).resolve().parents[3] / "data" / "deploys.jsonl"
+
+
+def record_deploy(service: str, version: str, note: str, path: Path = DEPLOYS_PATH) -> None:
+    """Append a deploy/config event, read by the deploys MCP tool."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    row = {"ts": time.time(), "service": service, "version": version, "note": note}
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
+
+
+def inject(scenario: Scenario, host: str = "127.0.0.1", deploys_path: Path = DEPLOYS_PATH) -> None:
     for f in scenario.faults:
         r = httpx.post(
             f"http://{host}:{PORTS[f.service]}/admin/fault", json={"name": f.name}, timeout=30.0
         )
         r.raise_for_status()
+        if f.name == "bad_deploy":
+            record_deploy(f.service, "v2", "release v2 rolled out", deploys_path)
+        if f.name == "bad_config":
+            record_deploy(f.service, "config", "PAYMENT_TIMEOUT changed", deploys_path)
 
 
 def reset(host: str = "127.0.0.1") -> None:

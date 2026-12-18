@@ -5,7 +5,9 @@ description = "A control plane and benchmark for safe, measurable production AI 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "claude-agent-sdk>=0.2.199",
     "fastapi>=0.168.1",
+    "fastmcp>=4.2.10",
     "httpx>=0.29.0",
     "prometheus-client>=0.27.0",
     "pydantic>=2.7",
