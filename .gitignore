@@ -8,3 +8,4 @@ __pycache__/
 .pyright/
 .claude/settings.local.json
 data/
+JanusBench-Project-Plan.md

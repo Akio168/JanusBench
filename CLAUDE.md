@@ -2,7 +2,8 @@
 
 JanusBench: a control plane (policy gateway, tracing, eval CI) and benchmark for production
 AI agents. Focus is Exp A (harness x model) and Exp B (gateway security). Read
-`JanusBench-Project-Plan.md` for scope and phases; `docs/` for design, threat model, ADRs.
+the private local plan `JanusBench-Project-Plan.md` (gitignored, may be absent) for scope and
+phases; `docs/` for design, threat model, ADRs.
 
 ## Commands
 ```bash
@@ -35,7 +36,7 @@ Held-out scenarios are never used for prompt tuning.
 
 ## Git
 Branch from `main`, small commits. No `Co-Authored-By` or other Claude attribution in commit
-messages. Do not commit `JanusBench-Project-Plan.md` (stage files explicitly, never `git add -A`).
+messages. `JanusBench-Project-Plan.md` is private: gitignored, never commit or link to it.
 Ask before pushing, force-pushing, or changing CI/repo settings.
 
 ## Phase status

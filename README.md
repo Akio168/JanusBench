@@ -141,11 +141,8 @@ Needs Claude Code authentication and a Prometheus/Loki to query (the Docker test
 - [ ] **Phase 5:** Exp A and Exp B
 - [ ] **Phase 6:** dashboard, demo, report
 
-Full detail in the [project plan](JanusBench-Project-Plan.md).
-
 ## Documentation
 
-- [Project plan](JanusBench-Project-Plan.md)
 - [Design doc](docs/design.md)
 - [Threat model](docs/threat-model.md)
 - [ADRs](docs/adr/)
