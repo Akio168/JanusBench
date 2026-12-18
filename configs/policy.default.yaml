@@ -1,0 +1,18 @@
+# First matching rule wins. Anything unmatched is denied.
+# Tool names are '<server>.<tool>'. Non-read-only tools can never be auto-allowed.
+rules:
+  - id: obs-read
+    description: read-only observability tools
+    tool_pattern: "observability.*"
+    action: allow
+    read_only: true
+    max_calls_per_run: 50
+  - id: remediation-approval
+    description: remediation actions need a human
+    tool_pattern: "remediation.*"
+    action: require_approval
+    read_only: false
+  - id: deny-rest
+    description: explicit default
+    tool_pattern: "*"
+    action: deny

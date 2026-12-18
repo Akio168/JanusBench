@@ -46,5 +46,7 @@ each, $0.84): 8/10 correct. Misses are cpu-spin and retry-storm (both held-out, 
 db_pool_exhausted). Their ground truth looks ambiguous: cpu-spin's event-loop blocking produces
 real pool-timeout logs, and retry-storm injects db_pool as well. Do not tune held-out scenarios to
 raise the score: decide deliberately and record it in an ADR. The Alertmanager -> alert-serve ->
-agent webhook path has been verified end to end. Phase 3 (gateway) is next, paused for now.
+agent webhook path has been verified end to end. Phase 3 started: policy engine
+(`gateway/policy.py`, `configs/policy.default.yaml`) done with property tests; the MCP proxy,
+approval flow, audit log and network isolation are not built yet.
 Docker Desktop is installed; stop the testbed with `janusbench testbed down` when not in use.
