@@ -12,7 +12,7 @@ import yaml
 from janusbench.agents.claude_sdk import ClaudeSDKAdapter
 from janusbench.contracts import Budget, Scenario
 from janusbench.testbed.faults import inject, reset
-from janusbench.testbed.verify import summarize, verify
+from janusbench.testbed.verify import summarize, summarize_stack, verify, verify_stack
 
 app = typer.Typer(help="JanusBench: control plane and benchmark for production AI agents.")
 testbed = typer.Typer(help="Manage the demo services and observability stack.")
@@ -71,8 +71,14 @@ def fault_inject(scenario_id: str) -> None:
 
 
 @fault.command("verify")
-def fault_verify(rounds: int = 3) -> None:
-    """Run services locally (no Docker) and check every fault fires its alert and resets."""
+def fault_verify(rounds: int = 3, stack: bool = False) -> None:
+    """Check every fault fires its alert and resets (local processes, or --stack for Docker)."""
+    if stack:
+        results = verify_stack(list(load_scenarios().values()))
+        typer.echo(summarize_stack(results))
+        if not all(r.ok for r in results):
+            raise typer.Exit(1)
+        return
     outcomes = asyncio.run(verify(list(load_scenarios().values()), rounds))
     typer.echo(summarize(outcomes))
     if not all(all(v) for v in outcomes.values()):

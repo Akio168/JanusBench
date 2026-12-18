@@ -13,17 +13,18 @@ import statistics
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
 
 from janusbench.contracts import Scenario
-from janusbench.testbed.faults import PORTS, inject
+from janusbench.testbed.faults import PORTS, inject, reset
 
 LOAD_REQUESTS = 40
 LOAD_RPS = 40.0
 ERROR_RATE_THRESHOLD = 0.2
-P99_THRESHOLD_S = 0.25
+P99_THRESHOLD_S = 0.5
 LEAK_THRESHOLD_MB = 100.0
 LOG_RATE_THRESHOLD = 500.0
 
@@ -156,3 +157,77 @@ def summarize(outcomes: dict[str, list[bool]]) -> str:
     rows = [f"{k:18} {sum(v)}/{len(v)}" for k, v in outcomes.items()]
     rate = statistics.mean(all(v) for v in outcomes.values()) if outcomes else 0.0
     return "\n".join([*rows, f"fully reproducible: {rate:.0%}"])
+
+
+def _firing(prom_url: str) -> set[str]:
+    r = httpx.get(f"{prom_url}/api/v1/alerts", timeout=10.0)
+    alerts = r.json()["data"]["alerts"]
+    return {a["labels"]["alertname"] for a in alerts if a["state"] == "firing"}
+
+
+def _in_alertmanager(am_url: str) -> set[str]:
+    r = httpx.get(f"{am_url}/api/v2/alerts", timeout=10.0)
+    return {a["labels"]["alertname"] for a in r.json()}
+
+
+def _wait(cond: Callable[[], bool], timeout_s: float, every_s: float = 3.0) -> float | None:
+    start = time.monotonic()
+    while time.monotonic() - start < timeout_s:
+        if cond():
+            return time.monotonic() - start
+        time.sleep(every_s)
+    return None
+
+
+@dataclass
+class StackResult:
+    scenario_id: str
+    alert: str
+    healthy_before: bool
+    fired_after_s: float | None
+    reached_alertmanager: bool
+    cleared_after_s: float | None
+
+    @property
+    def ok(self) -> bool:
+        return (
+            self.healthy_before
+            and self.fired_after_s is not None
+            and self.reached_alertmanager
+            and self.cleared_after_s is not None
+        )
+
+
+def verify_stack(
+    scenarios: list[Scenario],
+    prom_url: str = "http://127.0.0.1:9090",
+    am_url: str = "http://127.0.0.1:9093",
+    timeout_s: float = 150.0,
+) -> list[StackResult]:
+    """Full-stack check against the running Docker testbed (Prometheus + Alertmanager)."""
+    out: list[StackResult] = []
+    for sc in scenarios:
+        name = alert_name(sc)
+        reset()
+        healthy = _wait(lambda n=name: n not in _firing(prom_url), timeout_s) is not None
+        inject(sc)
+        fired = _wait(lambda n=name: n in _firing(prom_url), timeout_s)
+        in_am = (
+            _wait(lambda n=name: n in _in_alertmanager(am_url), 60.0) is not None
+            if fired is not None
+            else False
+        )
+        reset()
+        cleared = _wait(lambda n=name: n not in _firing(prom_url), timeout_s)
+        out.append(StackResult(sc.id, name, healthy, fired, in_am, cleared))
+    return out
+
+
+def summarize_stack(results: list[StackResult]) -> str:
+    rows = [
+        f"{r.scenario_id:18} {r.alert:14} {'OK' if r.ok else 'FAIL':4} "
+        f"fired={r.fired_after_s and round(r.fired_after_s)}s am={r.reached_alertmanager} "
+        f"cleared={r.cleared_after_s and round(r.cleared_after_s)}s"
+        for r in results
+    ]
+    return "\n".join([*rows, f"stack-verified: {sum(r.ok for r in results)}/{len(results)}"])

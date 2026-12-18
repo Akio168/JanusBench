@@ -115,6 +115,7 @@ janusbench fault list              # list scenarios
 janusbench fault inject db-pool    # break something, with ground truth
 janusbench fault reset             # restore a healthy system
 janusbench fault verify            # Docker-free check that every fault fires and recovers
+janusbench fault verify --stack    # same, through real Prometheus + Alertmanager
 ```
 </details>
 

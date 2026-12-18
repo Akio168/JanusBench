@@ -5,7 +5,7 @@ split: dev
 faults:
 - service: inventory
   name: upstream_latency
-alert: Frontend p99 latency above 250ms (HighLatency firing)
+alert: Frontend p99 latency above 500ms (HighLatency firing)
 root_cause: upstream_latency
 accepted_fixes:
 - investigate inventory host

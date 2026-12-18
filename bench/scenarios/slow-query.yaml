@@ -5,7 +5,7 @@ split: dev
 faults:
 - service: inventory
   name: slow_query
-alert: Frontend p99 latency above 250ms (HighLatency firing)
+alert: Frontend p99 latency above 500ms (HighLatency firing)
 root_cause: slow_db_query
 accepted_fixes:
 - add index on stock.sku

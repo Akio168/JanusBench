@@ -6,7 +6,7 @@ groups:
         for: 15s
         labels: {severity: page}
       - alert: HighLatency
-        expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service="frontend"}[30s]))) > 0.25
+        expr: histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service="frontend"}[30s]))) > 0.5
         for: 15s
         labels: {severity: page}
       - alert: MemoryGrowth

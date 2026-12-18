@@ -40,8 +40,8 @@ messages. `JanusBench-Project-Plan.md` is private: gitignored, never commit or l
 Ask before pushing, force-pushing, or changing CI/repo settings.
 
 ## Phase status
-Phase 0 done. Phase 1 done locally: `janusbench fault verify` passes 10/10 scenarios x 3 rounds
-against real local processes. The Docker stack (Prometheus/Alertmanager/Loki/Grafana) is written
-but has not run, because Docker is not installed on the dev machine: say so when reporting.
+Phase 0 and 1 done. `janusbench fault verify --stack` passes 10/10 through Docker Prometheus +
+Alertmanager (one round); the local Docker-free `fault verify` passed 3 rounds before the 500ms
+latency threshold change and has not been re-run since (Docker holds ports 8001-8003).
 Phase 2 built and unit-tested (MCP tools over real HTTP, ClaudeSDKAdapter with a fake query,
 alert receiver). No live agent run yet: it needs Claude auth, API spend and the Docker stack.

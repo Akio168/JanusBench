@@ -55,7 +55,12 @@ def log(level: str, msg: str, **fields: Any) -> None:
 
 
 REQUESTS = Counter("http_requests_total", "Requests", ["service", "status"])
-LATENCY = Histogram("http_request_duration_seconds", "Latency", ["service"])
+LATENCY = Histogram(
+    "http_request_duration_seconds",
+    "Latency",
+    ["service"],
+    buckets=(0.025, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 0.75, 1.0, 2.0, 5.0, 10.0),
+)
 LEAKED_MB = Gauge("process_leaked_memory_mb", "Leaked memory", ["service"])
 LOG_LINES = Counter("log_lines_total", "Log lines emitted", ["service"])
 POOL_IN_USE = Gauge("db_pool_in_use", "DB connections in use", ["service"])
@@ -160,7 +165,7 @@ async def _apply_faults() -> None:
         LEAKED_MB.labels(SERVICE).set(len(state.leak) * 5)
     if "cache_down" in f:
         log("warn", "redis connection refused, falling back to db")
-        await asyncio.sleep(0.3)
+        await asyncio.sleep(0.8)
     if "log_flood" in f:
         for i in range(200):
             log("debug", "cart serialization trace", i=i)
