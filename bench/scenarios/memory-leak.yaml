@@ -2,7 +2,9 @@ id: memory-leak
 title: Orders service leaking memory
 difficulty: medium
 split: dev
-fault_script: bench/faults/memory-leak.sh
+faults:
+- service: orders
+  name: memory_leak
 alert: orders memory growing steadily (MemoryGrowth firing)
 root_cause: memory_leak
 accepted_fixes:

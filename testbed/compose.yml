@@ -55,6 +55,7 @@ services:
     depends_on: [loki]
   grafana:
     image: grafana/grafana:11.4.0
+    volumes: ["./observability/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro"]
     ports: ["3000:3000"]
     networks: [world]
 

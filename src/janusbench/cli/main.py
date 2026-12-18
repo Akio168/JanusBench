@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,8 @@ import typer
 import yaml
 
 from janusbench.contracts import Scenario
+from janusbench.testbed.faults import inject, reset
+from janusbench.testbed.verify import summarize, verify
 
 app = typer.Typer(help="JanusBench: control plane and benchmark for production AI agents.")
 testbed = typer.Typer(help="Manage the demo services and observability stack.")
@@ -63,13 +66,22 @@ def fault_inject(scenario_id: str) -> None:
     if scenario_id not in scenarios:
         typer.echo(f"unknown scenario: {scenario_id}", err=True)
         raise typer.Exit(1)
-    _run(["bash", str(ROOT / scenarios[scenario_id].fault_script)])
+    inject(scenarios[scenario_id])
+
+
+@fault.command("verify")
+def fault_verify(rounds: int = 3) -> None:
+    """Run services locally (no Docker) and check every fault fires its alert and resets."""
+    outcomes = asyncio.run(verify(list(load_scenarios().values()), rounds))
+    typer.echo(summarize(outcomes))
+    if not all(all(v) for v in outcomes.values()):
+        raise typer.Exit(1)
 
 
 @fault.command("reset")
 def fault_reset() -> None:
     """Restore a healthy system."""
-    _run(["bash", str(ROOT / "bench" / "faults" / "reset.sh")])
+    reset()
 
 
 if __name__ == "__main__":

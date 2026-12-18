@@ -5,7 +5,7 @@ os.environ["SERVICE"] = "inventory"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from janusbench.cli.main import ROOT, load_scenarios  # noqa: E402
+from janusbench.cli.main import load_scenarios  # noqa: E402
 from janusbench.testbed import app as testbed_app  # noqa: E402
 
 client = TestClient(testbed_app.app)
@@ -45,5 +45,5 @@ def test_all_scenarios_valid_and_complete() -> None:
     assert len(scenarios) == 10
     assert {s.split for s in scenarios.values()} == {"dev", "held_out"}
     for s in scenarios.values():
-        assert (ROOT / s.fault_script).exists()
+        assert s.faults
         assert s.root_cause and s.red_herrings

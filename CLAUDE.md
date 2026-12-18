@@ -34,9 +34,11 @@ Tool-call-validity failures are reported separately from wrong diagnoses.
 Held-out scenarios are never used for prompt tuning.
 
 ## Git
-Branch from `main`, small commits. Commit messages end with the attribution line.
+Branch from `main`, small commits. No `Co-Authored-By` or other Claude attribution in commit
+messages. Do not commit `JanusBench-Project-Plan.md` (stage files explicitly, never `git add -A`).
 Ask before pushing, force-pushing, or changing CI/repo settings.
 
 ## Phase status
-Phase 0 done. Phase 1 built (testbed app, 10 scenarios, CLI); needs Docker verification. Docker is not installed on the dev
-machine yet, so testbed configs are written but not yet run: say so when reporting.
+Phase 0 done. Phase 1 done locally: `janusbench fault verify` passes 10/10 scenarios x 3 rounds
+against real local processes. The Docker stack (Prometheus/Alertmanager/Loki/Grafana) is written
+but has not run, because Docker is not installed on the dev machine: say so when reporting.

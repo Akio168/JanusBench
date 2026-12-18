@@ -2,7 +2,9 @@ id: slow-query
 title: Unindexed query slows inventory
 difficulty: medium
 split: dev
-fault_script: bench/faults/slow-query.sh
+faults:
+- service: inventory
+  name: slow_query
 alert: Frontend p99 latency above 250ms (HighLatency firing)
 root_cause: slow_db_query
 accepted_fixes:

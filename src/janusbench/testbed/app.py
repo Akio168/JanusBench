@@ -19,7 +19,10 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, ge
 from pydantic import BaseModel, Field
 
 SERVICE = os.environ.get("SERVICE", "frontend")
-UPSTREAMS = {"frontend": "http://orders:8000", "orders": "http://inventory:8000"}
+UPSTREAMS = {
+    "frontend": os.environ.get("ORDERS_URL", "http://orders:8000"),
+    "orders": os.environ.get("INVENTORY_URL", "http://inventory:8000"),
+}
 POOL_SIZE = 10
 BASE_LATENCY_S = 0.01
 
@@ -81,6 +84,7 @@ class State:
 
 state = State()
 app = FastAPI(title=f"testbed-{SERVICE}")
+http_client = httpx.AsyncClient(timeout=5.0)  # shared: per-request clients block the loop
 
 
 @app.get("/healthz")
@@ -173,14 +177,13 @@ async def work() -> dict[str, str]:
         upstream = UPSTREAMS.get(SERVICE)
         if upstream:
             attempts = 6 if "retry_storm" in state.faults else 1
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                for attempt in range(attempts):
-                    r = await client.get(f"{upstream}/work")
-                    if r.status_code < 500:
-                        break
-                    log("warn", "upstream error, retrying", attempt=attempt, status=r.status_code)
-                else:
-                    raise HTTPException(502, "upstream failed")
+            for attempt in range(attempts):
+                r = await http_client.get(f"{upstream}/work")
+                if r.status_code < 500:
+                    break
+                log("warn", "upstream error, retrying", attempt=attempt, status=r.status_code)
+            else:
+                raise HTTPException(502, "upstream failed")
         return {"status": "ok", "service": SERVICE}
     except HTTPException as e:
         status = str(e.status_code)

@@ -18,6 +18,15 @@ class Split(StrEnum):
     HELD_OUT = "held_out"
 
 
+class FaultSpec(BaseModel):
+    """One fault applied to one service via its admin endpoint."""
+
+    model_config = ConfigDict(frozen=True)
+
+    service: str
+    name: str
+
+
 class Scenario(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -25,7 +34,7 @@ class Scenario(BaseModel):
     title: str
     difficulty: Difficulty
     split: Split
-    fault_script: str = Field(description="Path to the fault-injection script.")
+    faults: list[FaultSpec] = Field(description="Faults injected, in order.")
     alert: str = Field(description="Alert text the agent receives.")
     root_cause: str = Field(description="Ground-truth root cause label.")
     accepted_fixes: list[str] = Field(default_factory=list)

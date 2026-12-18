@@ -2,7 +2,9 @@ id: bad-deploy
 title: Frontend release v2 returns 500s
 difficulty: easy
 split: dev
-fault_script: bench/faults/bad-deploy.sh
+faults:
+- service: frontend
+  name: bad_deploy
 alert: High 5xx rate immediately after a deploy (HighErrorRate firing)
 root_cause: bad_deploy_regression
 accepted_fixes:

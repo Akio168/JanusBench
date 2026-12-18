@@ -2,7 +2,11 @@ id: retry-storm
 title: Retry storm amplifies DB pool exhaustion
 difficulty: hard
 split: held_out
-fault_script: bench/faults/retry-storm.sh
+faults:
+- service: frontend
+  name: retry_storm
+- service: orders
+  name: db_pool
 alert: Orders saturated and request volume 6x normal (HighErrorRate firing)
 root_cause: retry_storm_amplification
 accepted_fixes:

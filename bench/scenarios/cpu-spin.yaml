@@ -2,7 +2,9 @@ id: cpu-spin
 title: Inventory CPU saturation
 difficulty: hard
 split: held_out
-fault_script: bench/faults/cpu-spin.sh
+faults:
+- service: inventory
+  name: cpu_spin
 alert: Inventory latency rising under load (HighLatency firing)
 root_cause: cpu_saturation
 accepted_fixes:

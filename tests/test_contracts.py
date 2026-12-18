@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from janusbench.contracts import (
     Budget,
     Difficulty,
+    FaultSpec,
     Outcome,
     PolicyAction,
     PolicyRule,
@@ -47,7 +48,7 @@ def test_scenario_roundtrip() -> None:
         title="DB pool exhaustion",
         difficulty=Difficulty.EASY,
         split=Split.DEV,
-        fault_script="bench/faults/db_pool.sh",
+        faults=[FaultSpec(service="orders", name="db_pool")],
         alert="HighLatency",
         root_cause="db_pool_exhausted",
     )

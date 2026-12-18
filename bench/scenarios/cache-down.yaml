@@ -2,7 +2,9 @@ id: cache-down
 title: Redis cache unavailable
 difficulty: medium
 split: dev
-fault_script: bench/faults/cache-down.sh
+faults:
+- service: orders
+  name: cache_down
 alert: Orders latency elevated (HighLatency firing)
 root_cause: cache_unavailable
 accepted_fixes:
