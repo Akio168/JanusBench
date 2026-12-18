@@ -36,6 +36,7 @@ def inject(scenario: Scenario, host: str = "127.0.0.1", deploys_path: Path = DEP
             record_deploy(f.service, "config", "PAYMENT_TIMEOUT changed", deploys_path)
 
 
-def reset(host: str = "127.0.0.1") -> None:
+def reset(host: str = "127.0.0.1", deploys_path: Path = DEPLOYS_PATH) -> None:
+    deploys_path.unlink(missing_ok=True)  # each scenario starts with a clean deploy history
     for port in PORTS.values():
         httpx.post(f"http://{host}:{port}/admin/reset", timeout=30.0).raise_for_status()

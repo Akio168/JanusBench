@@ -43,5 +43,6 @@ Ask before pushing, force-pushing, or changing CI/repo settings.
 Phase 0 and 1 done. `janusbench fault verify --stack` passes 10/10 through Docker Prometheus +
 Alertmanager (one round); the local Docker-free `fault verify` passed 3 rounds before the 500ms
 latency threshold change and has not been re-run since (Docker holds ports 8001-8003).
-Phase 2 built and unit-tested (MCP tools over real HTTP, ClaudeSDKAdapter with a fake query,
-alert receiver). No live agent run yet: it needs Claude auth, API spend and the Docker stack.
+Phase 2 done: first live runs on db-pool and bad-deploy via the Claude Agent SDK (claude-sonnet-5-5)
+both scored correct (8 and 3 tool calls, $0.11 and $0.05). Only 2 of 10 scenarios, 1 run each:
+not yet a measurement. Phase 3 (gateway) is next.

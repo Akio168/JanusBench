@@ -136,7 +136,7 @@ Needs Claude Code authentication and a Prometheus/Loki to query (the Docker test
 
 - [x] **Phase 0:** foundations, contracts, design doc, threat model, CI
 - [x] **Phase 1:** test world with 10 reproducible faults *(verified locally 10/10; Docker stack not yet run)*
-- [ ] **Phase 2:** MCP servers and the first agent adapter *(built; live agent run pending)*
+- [x] **Phase 2:** MCP servers and the first agent adapter *(live runs on 2 scenarios)*
 - [ ] **Phase 3:** gateway: policy, audit, network isolation
 - [ ] **Phase 4:** JanusBench v1: 40-60 scenarios, runner, CI regression gating
 - [ ] **Phase 5:** Exp A and Exp B
