@@ -203,10 +203,11 @@ def verify_stack(
     prom_url: str = "http://127.0.0.1:9090",
     am_url: str = "http://127.0.0.1:9093",
     timeout_s: float = 150.0,
+    rounds: int = 1,
 ) -> list[StackResult]:
     """Full-stack check against the running Docker testbed (Prometheus + Alertmanager)."""
     out: list[StackResult] = []
-    for sc in scenarios:
+    for sc in [s for _ in range(rounds) for s in scenarios]:
         name = alert_name(sc)
         reset()
         healthy = _wait(lambda n=name: n not in _firing(prom_url), timeout_s) is not None

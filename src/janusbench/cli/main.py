@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import subprocess
+import time
 from pathlib import Path
 
 import typer
@@ -74,7 +75,7 @@ def fault_inject(scenario_id: str) -> None:
 def fault_verify(rounds: int = 3, stack: bool = False) -> None:
     """Check every fault fires its alert and resets (local processes, or --stack for Docker)."""
     if stack:
-        results = verify_stack(list(load_scenarios().values()))
+        results = verify_stack(list(load_scenarios().values()), rounds=rounds)
         typer.echo(summarize_stack(results))
         if not all(r.ok for r in results):
             raise typer.Exit(1)
@@ -112,6 +113,33 @@ def run_scenario(
     typer.echo(result.model_dump_json(indent=2))
 
 
+@app.command("run-all")
+def run_all(
+    model: str = typer.Option("claude-sonnet-5-5", envvar="JANUSBENCH_MODEL"),
+    mcp_url: str = typer.Option("http://127.0.0.1:8100/mcp", envvar="JANUSBENCH_MCP_URL"),
+    max_cost_usd: float = 1.0,
+    settle_s: float = 45.0,
+    out_dir: Path = Path("results"),
+) -> None:
+    """Inject each scenario in turn against the running testbed and run the agent once."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    adapter = _adapter(model)
+    total = 0.0
+    for sc in load_scenarios().values():
+        reset()
+        inject(sc)
+        time.sleep(settle_s)  # let the alert and symptoms develop
+        result = adapter.run(sc, mcp_url, Budget(max_cost_usd=max_cost_usd))
+        reset()
+        (out_dir / f"{sc.id}.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
+        total += result.cost_usd
+        typer.echo(
+            f"{sc.id:18} {sc.difficulty:7} {result.outcome:18} calls={result.tool_calls:2} "
+            f"${result.cost_usd:.3f} {result.duration_s:.0f}s"
+        )
+    typer.echo(f"total cost: ${total:.2f}")
+
+
 @app.command("mcp-serve")
 def mcp_serve(
     prometheus_url: str = typer.Option("http://127.0.0.1:9090", envvar="PROMETHEUS_URL"),
@@ -142,7 +170,11 @@ def alert_serve(
 
     def handle(scenario: Scenario) -> None:
         result = adapter.run(scenario, mcp_url, Budget())
-        typer.echo(result.model_dump_json())
+        out = Path("results")
+        out.mkdir(exist_ok=True)
+        path = out / f"{scenario.id}-{result.run_id[:8]}.json"
+        path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
+        typer.echo(f"alert run finished: {scenario.id} -> {path} ({result.outcome})", err=True)
 
     uvicorn.run(create_app(handle), host="127.0.0.1", port=port)
 

@@ -40,9 +40,11 @@ messages. `JanusBench-Project-Plan.md` is private: gitignored, never commit or l
 Ask before pushing, force-pushing, or changing CI/repo settings.
 
 ## Phase status
-Phase 0 and 1 done. `janusbench fault verify --stack` passes 10/10 through Docker Prometheus +
-Alertmanager (one round); the local Docker-free `fault verify` passed 3 rounds before the 500ms
-latency threshold change and has not been re-run since (Docker holds ports 8001-8003).
-Phase 2 done: first live runs on db-pool and bad-deploy via the Claude Agent SDK (claude-sonnet-5-5)
-both scored correct (8 and 3 tool calls, $0.11 and $0.05). Only 2 of 10 scenarios, 1 run each:
-not yet a measurement. Phase 3 (gateway) is next.
+Phases 0-2 done. `janusbench fault verify --stack` passes 30/30 (3 rounds x 10) through Docker
+Prometheus + Alertmanager. First live agent pass (`janusbench run-all`, claude-sonnet-5-5, one run
+each, $0.84): 8/10 correct. Misses are cpu-spin and retry-storm (both held-out, both answered
+db_pool_exhausted). Their ground truth looks ambiguous: cpu-spin's event-loop blocking produces
+real pool-timeout logs, and retry-storm injects db_pool as well. Do not tune held-out scenarios to
+raise the score: decide deliberately and record it in an ADR. The Alertmanager -> alert-serve ->
+agent webhook path has been verified end to end. Phase 3 (gateway) is next, paused for now.
+Docker Desktop is installed; stop the testbed with `janusbench testbed down` when not in use.
