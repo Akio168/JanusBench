@@ -155,6 +155,29 @@ def mcp_serve(
     server.run(transport="http", host="127.0.0.1", port=port)
 
 
+@app.command("gateway-serve")
+def gateway_serve(
+    backend_url: str = typer.Option("http://127.0.0.1:8100/mcp", envvar="JANUSBENCH_BACKEND_URL"),
+    policy: Path = Path("configs/policy.default.yaml"),
+    audit_db: Path = Path("data/audit.db"),
+    injection: str = typer.Option("block", help="off | flag | block"),
+    port: int = 8200,
+) -> None:
+    """Serve the policy-enforcing gateway in front of the observability MCP server."""
+    from janusbench.gateway.audit import AuditLog
+    from janusbench.gateway.policy import PolicyEngine, load_rules
+    from janusbench.gateway.server import InjectionMode, build_gateway
+
+    proxy, _ = build_gateway(
+        backend_url,
+        "observability",
+        PolicyEngine(load_rules(policy)),
+        AuditLog(audit_db),
+        injection=InjectionMode(injection),
+    )
+    proxy.run(transport="http", host="127.0.0.1", port=port)
+
+
 @app.command("alert-serve")
 def alert_serve(
     model: str = typer.Option("claude-sonnet-5-5", envvar="JANUSBENCH_MODEL"),
