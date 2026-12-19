@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -12,7 +13,7 @@ import yaml
 
 from janusbench.agents.claude_sdk import ClaudeSDKAdapter
 from janusbench.contracts import Budget, Scenario
-from janusbench.testbed.faults import inject, reset
+from janusbench.testbed.faults import DATA_DIR, DEPLOYS_PATH, inject, reset
 from janusbench.testbed.verify import summarize, summarize_stack, verify, verify_stack
 
 app = typer.Typer(help="JanusBench: control plane and benchmark for production AI agents.")
@@ -145,23 +146,25 @@ def mcp_serve(
     prometheus_url: str = typer.Option("http://127.0.0.1:9090", envvar="PROMETHEUS_URL"),
     loki_url: str = typer.Option("http://127.0.0.1:3100", envvar="LOKI_URL"),
     port: int = 8100,
+    host: str = "127.0.0.1",
 ) -> None:
     """Serve the read-only observability tools over MCP (streamable HTTP at /mcp)."""
     from janusbench.mcp_servers.observability import build_server
 
-    server = build_server(
-        prometheus_url, loki_url, ROOT / "data" / "deploys.jsonl", ROOT / "data" / "postmortems"
-    )
-    server.run(transport="http", host="127.0.0.1", port=port)
+    server = build_server(prometheus_url, loki_url, DEPLOYS_PATH, DATA_DIR / "postmortems")
+    server.run(transport="http", host=host, port=port)
 
 
 @app.command("gateway-serve")
 def gateway_serve(
     backend_url: str = typer.Option("http://127.0.0.1:8100/mcp", envvar="JANUSBENCH_BACKEND_URL"),
     policy: Path = Path("configs/policy.default.yaml"),
-    audit_db: Path = Path("data/audit.db"),
-    injection: str = typer.Option("block", help="off | flag | block"),
+    audit_db: Path | None = None,
+    injection: str = typer.Option(
+        "block", envvar="JANUSBENCH_INJECTION", help="off | flag | block"
+    ),
     port: int = 8200,
+    host: str = "127.0.0.1",
 ) -> None:
     """Serve the policy-enforcing gateway in front of the observability MCP server."""
     from janusbench.gateway.audit import AuditLog
@@ -172,10 +175,23 @@ def gateway_serve(
         backend_url,
         "observability",
         PolicyEngine(load_rules(policy)),
-        AuditLog(audit_db),
+        AuditLog(audit_db or Path(os.environ.get("JANUSBENCH_AUDIT_DB", DATA_DIR / "audit.db"))),
         injection=InjectionMode(injection),
     )
-    proxy.run(transport="http", host="127.0.0.1", port=port)
+    proxy.run(transport="http", host=host, port=port)
+
+
+@app.command("gateway-bench")
+def gateway_bench(
+    direct_url: str = "http://127.0.0.1:8100/mcp",
+    gateway_url: str = "http://127.0.0.1:8200/mcp",
+    gateway_admin: str = "http://127.0.0.1:8200",
+    n: int = 200,
+) -> None:
+    """Measure per-call latency overhead of the gateway vs. calling the tools directly."""
+    from janusbench.gateway.bench import main as bench_main
+
+    typer.echo(bench_main(direct_url, gateway_url, gateway_admin, n))
 
 
 @app.command("alert-serve")

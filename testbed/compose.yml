@@ -1,9 +1,8 @@
 name: janusbench-testbed
 
+# One image, built once (by `frontend`) and shared by every app service.
 x-app: &app
-  build:
-    context: ..
-    dockerfile: testbed/Dockerfile
+  image: janusbench-app
   networks: [world]
   logging:
     driver: json-file
@@ -11,6 +10,9 @@ x-app: &app
 services:
   frontend:
     <<: *app
+    build:
+      context: ..
+      dockerfile: testbed/Dockerfile
     environment: {SERVICE: frontend}
     ports: ["8001:8000"]
   orders:
@@ -59,5 +61,42 @@ services:
     ports: ["3000:3000"]
     networks: [world]
 
+  mcp-tools:
+    <<: *app
+    command: ["janusbench", "mcp-serve", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+      LOKI_URL: http://loki:3100
+      JANUSBENCH_DATA_DIR: /data
+    volumes: ["../data:/data"]
+    ports: ["127.0.0.1:8100:8100"]  # host-only, for the latency benchmark
+    depends_on: [prometheus, loki]
+
+  # The gateway is the only service attached to both networks.
+  gateway:
+    <<: *app
+    command: ["janusbench", "gateway-serve", "--host", "0.0.0.0", "--port", "8200",
+              "--backend-url", "http://mcp-tools:8100/mcp"]
+    environment:
+      JANUSBENCH_DATA_DIR: /data
+      JANUSBENCH_AUDIT_DB: /audit/audit.db  # container-local volume: no bind-mount fsync cost
+      JANUSBENCH_INJECTION: ${JANUSBENCH_INJECTION:-block}
+    volumes: ["../data:/data", "audit:/audit"]
+    ports: ["127.0.0.1:8200:8200"]
+    networks: [world, agent]
+    depends_on: [mcp-tools]
+
+  # Stand-in for an isolated agent: attached to the agent network ONLY.
+  agent-sandbox:
+    <<: *app
+    command: ["sleep", "infinity"]
+    networks: [agent]
+    depends_on: [gateway]
+
+volumes:
+  audit: {}
+
 networks:
   world: {}
+  agent:
+    internal: true  # no route to the other networks or the internet

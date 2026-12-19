@@ -47,6 +47,8 @@ pythonVersion = "3.12"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not stack'"
+markers = ["stack: needs the Docker testbed (run with -m stack)"]
 
 [project.scripts]
 janusbench = "janusbench.cli.main:app"

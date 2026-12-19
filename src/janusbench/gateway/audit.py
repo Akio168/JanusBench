@@ -35,6 +35,10 @@ class AuditLog:
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(str(path), check_same_thread=False)
+        if str(path) != ":memory:":
+            # WAL + NORMAL: durable across app crashes, without an fsync on every append.
+            self._db.execute("PRAGMA journal_mode=WAL")
+            self._db.execute("PRAGMA synchronous=NORMAL")
         self._db.executescript(_SCHEMA)
         self._lock = Lock()
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -13,7 +14,8 @@ from janusbench.contracts import Scenario
 PORTS = {"frontend": 8001, "orders": 8002, "inventory": 8003}
 
 
-DEPLOYS_PATH = Path(__file__).resolve().parents[3] / "data" / "deploys.jsonl"
+DATA_DIR = Path(os.environ.get("JANUSBENCH_DATA_DIR", Path(__file__).resolve().parents[3] / "data"))
+DEPLOYS_PATH = DATA_DIR / "deploys.jsonl"
 
 
 def record_deploy(service: str, version: str, note: str, path: Path = DEPLOYS_PATH) -> None:

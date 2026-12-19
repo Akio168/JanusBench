@@ -47,8 +47,11 @@ db_pool_exhausted). Their ground truth looks ambiguous: cpu-spin's event-loop bl
 real pool-timeout logs, and retry-storm injects db_pool as well. Do not tune held-out scenarios to
 raise the score: decide deliberately and record it in an ADR. The Alertmanager -> alert-serve ->
 agent webhook path has been verified end to end. Phase 3 in progress: policy engine, MCP proxy gateway with approval hook, append-only
-SQLite audit log and heuristic injection detector (off/flag/block) are built and tested
-(`src/janusbench/gateway/`, ADR 0006; `janusbench gateway-serve`). Not built: Docker network
-isolation (so the gateway is policy, not yet a boundary), bypass tests, gateway latency benchmark,
-Slack approvals, write/remediation tools.
+SQLite audit log (WAL) and heuristic injection detector (off/flag/block) are built and tested
+(`src/janusbench/gateway/`, ADR 0006; `janusbench gateway-serve`). Network isolation is built:
+the `agent` Docker network is internal and only the gateway joins both networks; 21 bypass tests
+(`pytest -m stack`, need the testbed up) pass, with positive controls. Gateway overhead measured
+at ~16 ms p50 (ADR 0006; valid for this machine only). Not done: running the agent through the
+gateway (`run-all` via gateway), Slack approvals, write/remediation tools. The dev machine has
+8 GB RAM: running the full testbed plus benchmarks can exhaust it; stop what is not needed.
 Docker Desktop is installed; stop the testbed with `janusbench testbed down` when not in use.
